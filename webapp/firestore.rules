@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to get the authenticated user's role from Firestore
+    function getRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    // Helper function to check if the authenticated user is an academy manager
+    function isAcademy() {
+      return request.auth != null && (
+        getRole() == 'academy' || 
+        getRole() == 'ACADEMY' || 
+        getRole() == 'manager' || 
+        getRole() == 'MANAGER'
+      );
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      match /sports_categories/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId && isAcademy();
+      }
+      match /training_plans/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId && isAcademy();
+      }
+      match /trainee_evaluations/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId && isAcademy();
+      }
+      match /coaches/{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId && isAcademy();
+      }
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if request.auth != null && (request.auth.uid == resource.data.traineeId || request.auth.uid == resource.data.academyId);
+      allow write: if false; // Only written via Firebase Admin SDK backend APIs
+    }
+
+    match /trainees/{traineeId} {
+      allow read, write: if request.auth != null && request.auth.uid == traineeId;
+    }
+
+    match /academies/{academyId} {
+      allow read: if true; // Publicly readable so trainees can browse
+      allow write: if request.auth != null && request.auth.uid == academyId && isAcademy(); // Only owner can edit
+    }
+
+    match /academy_registration_requests/{requestId} {
+      allow create: if true; // Allow public submissions
+      allow read, update, delete: if false; // Disallow anyone from reading/editing
+    }
+  }
+}
