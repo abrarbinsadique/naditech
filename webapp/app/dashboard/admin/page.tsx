@@ -1,5 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Sun, Moon } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { dict } from '@/lib/dictionaries';
@@ -32,7 +34,12 @@ export default function AdminDashboard() {
   if (!stats) return <div className="container error-msg">{t.adminUnauthorized}</div>;
 
   return (
-    <div className="dashboard-container container">
+    <motion.div
+      className="dashboard-container container"
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="dashboard-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
          <h1 className="dashboard-title">{t.adminDashboardTitle}</h1>
          <button
@@ -41,7 +48,7 @@ export default function AdminDashboard() {
             style={{ width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', borderRadius: '50%' }}
             title={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
+            {theme === 'dark' ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
           </button>
       </div>
 
@@ -63,6 +70,6 @@ export default function AdminDashboard() {
            <div className="stat-value">{stats.totalTrainees}</div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

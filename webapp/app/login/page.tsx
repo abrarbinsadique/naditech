@@ -6,6 +6,8 @@ import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOu
 import { auth } from '@/lib/firebase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { dict } from '@/lib/dictionaries';
+import { motion } from 'framer-motion';
+import { User } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -143,7 +145,13 @@ export default function LoginPage() {
   if (unverifiedEmail) {
     return (
       <div className="auth-container">
-        <div className="auth-card" style={{ textAlign: 'center' }}>
+        <motion.div
+          className="auth-card"
+          style={{ textAlign: 'center' }}
+          initial={{ opacity: 0, y: 20, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
           <h2 style={{ color: 'var(--primary-blue)', marginBottom: '1rem' }}>{t.verifyEmailTitle}</h2>
           <p style={{ lineHeight: '1.6', marginBottom: '2rem', fontSize: '1.1rem', color: 'var(--text-light)' }}>
             {t.verifyEmailDesc} <strong>{unverifiedEmail}</strong>{t.pleaseCheckAndLogin}
@@ -151,14 +159,19 @@ export default function LoginPage() {
           <button onClick={() => setUnverifiedEmail('')} className="btn-primary" style={{ display: 'inline-block', width: '100%' }}>
             {t.loginBtn}
           </button>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
+      <motion.div
+        className="auth-card"
+        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
         <h1 className="auth-title">{t.loginTitle}</h1>
         
         {error && <div className="error-msg">{error}</div>}
@@ -171,7 +184,7 @@ export default function LoginPage() {
           </button>
           
           <button type="button" onClick={handleGuestLogin} className="btn-success" style={{ display: 'flex', gap: '10px', alignItems: 'center', width: '100%', justifyContent: 'center' }}>
-            👤 {t.loginAsGuest}
+            <User size={18} strokeWidth={2.2} /> {t.loginAsGuest}
           </button>
         </div>
 
@@ -193,7 +206,7 @@ export default function LoginPage() {
           </div>
           <button type="submit" className="btn-primary auth-btn">{t.loginBtn}</button>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

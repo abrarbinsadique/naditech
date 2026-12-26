@@ -7,6 +7,8 @@ import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { dict } from '@/lib/dictionaries';
+import { motion } from 'framer-motion';
+import { CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AcademyRegisterPage() {
   const router = useRouter();
@@ -124,7 +126,13 @@ export default function AcademyRegisterPage() {
   if (unverifiedEmail) {
     return (
       <div className="auth-container">
-        <div className="auth-card" style={{ textAlign: 'center' }}>
+        <motion.div
+          className="auth-card"
+          style={{ textAlign: 'center' }}
+          initial={{ opacity: 0, y: 20, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
           <h2 style={{ color: 'var(--primary-blue)', marginBottom: '1rem' }}>{t.verifyEmailTitle}</h2>
           <p style={{ lineHeight: '1.6', marginBottom: '2rem', fontSize: '1.1rem', color: 'var(--text-light)' }}>
             {t.verifyEmailDesc} <strong>{unverifiedEmail}</strong>{t.pleaseCheckAndLogin}
@@ -132,14 +140,20 @@ export default function AcademyRegisterPage() {
           <Link href="/login" className="btn-primary" style={{ display: 'inline-block', width: '100%' }}>
             {t.loginBtn}
           </Link>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
     <div className="auth-container">
-      <div className="auth-card" style={{ maxWidth: '500px' }}>
+      <motion.div
+        className="auth-card"
+        style={{ maxWidth: '500px' }}
+        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
         <h1 className="auth-title" style={{ fontSize: '1.8rem', color: 'var(--primary-blue)' }}>
           {language === 'ar' ? 'إنشاء حساب أكاديمية جديد' : 'Create New Academy Account'}
         </h1>
@@ -177,12 +191,12 @@ export default function AcademyRegisterPage() {
             <label>{t.passwordLabel}</label>
             <input type="password" required className="form-control" value={password} onChange={e => setPassword(e.target.value)} />
             {password.length > 0 && (
-              <div style={{ marginTop: '10px', fontSize: '0.85rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px' }}>
-                <span style={{ color: hasItems.length ? '#10b981' : '#ef4444' }}>{hasItems.length ? '✅' : '❌'} {t.pwdLength}</span>
-                <span style={{ color: hasItems.upper ? '#10b981' : '#ef4444' }}>{hasItems.upper ? '✅' : '❌'} {t.pwdUpper}</span>
-                <span style={{ color: hasItems.lower ? '#10b981' : '#ef4444' }}>{hasItems.lower ? '✅' : '❌'} {t.pwdLower}</span>
-                <span style={{ color: hasItems.number ? '#10b981' : '#ef4444' }}>{hasItems.number ? '✅' : '❌'} {t.pwdNumber}</span>
-                <span style={{ color: hasItems.special ? '#10b981' : '#ef4444' }}>{hasItems.special ? '✅' : '❌'} {t.pwdSpecial}</span>
+              <div style={{ marginTop: '10px', fontSize: '0.85rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                <span style={{ color: hasItems.length ? '#10b981' : '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>{hasItems.length ? <CheckCircle2 size={14} /> : <XCircle size={14} />} {t.pwdLength}</span>
+                <span style={{ color: hasItems.upper ? '#10b981' : '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>{hasItems.upper ? <CheckCircle2 size={14} /> : <XCircle size={14} />} {t.pwdUpper}</span>
+                <span style={{ color: hasItems.lower ? '#10b981' : '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>{hasItems.lower ? <CheckCircle2 size={14} /> : <XCircle size={14} />} {t.pwdLower}</span>
+                <span style={{ color: hasItems.number ? '#10b981' : '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>{hasItems.number ? <CheckCircle2 size={14} /> : <XCircle size={14} />} {t.pwdNumber}</span>
+                <span style={{ color: hasItems.special ? '#10b981' : '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>{hasItems.special ? <CheckCircle2 size={14} /> : <XCircle size={14} />} {t.pwdSpecial}</span>
               </div>
             )}
           </div>
@@ -191,7 +205,7 @@ export default function AcademyRegisterPage() {
             {loading ? t.creatingAccountLoading : `${t.registerBtn} (${t.asManager})`}
           </button>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

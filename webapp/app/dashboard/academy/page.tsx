@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { dict } from '@/lib/dictionaries';
 import { useRouter } from 'next/navigation';
@@ -64,7 +65,12 @@ export default function AcademyDashboard() {
   const activeSubs = subscriptions.filter(s => s.paymentStatus === 'COMPLETED').length;
 
   return (
-    <div className="dashboard-container container">
+    <motion.div
+      className="dashboard-container container"
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="dashboard-header">
          <h1 className="dashboard-title">{t.academyDashboardTitle}</h1>
       </div>
@@ -109,6 +115,6 @@ export default function AcademyDashboard() {
           )}
         </tbody>
       </table>
-    </div>
+    </motion.div>
   );
 }

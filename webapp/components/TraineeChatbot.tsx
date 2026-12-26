@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Bot, X } from 'lucide-react';
 
 export default function TraineeChatbot({ plansContext }: { plansContext: any[] }) {
   const { language } = useLanguage();
@@ -57,8 +59,10 @@ export default function TraineeChatbot({ plansContext }: { plansContext: any[] }
   return (
     <>
       {/* Trigger Button */}
-      <button 
+      <motion.button
         onClick={toggleChat}
+        whileHover={{ scale: 1.08, y: -2 }}
+        whileTap={{ scale: 0.94 }}
         style={{
           position: 'fixed',
           bottom: '30px',
@@ -67,44 +71,50 @@ export default function TraineeChatbot({ plansContext }: { plansContext: any[] }
           width: '60px',
           height: '60px',
           borderRadius: '30px',
-          background: 'linear-gradient(135deg, #8b5cf6, #3b82f6)',
+          background: 'linear-gradient(135deg, #00A896, #02C39A)',
           color: 'white',
-          border: 'none',
-          boxShadow: '0 10px 25px rgba(139, 92, 246, 0.4)',
+          border: '1px solid rgba(255,255,255,0.4)',
+          boxShadow: '0 12px 28px rgba(0, 168, 150, 0.4), inset 0 1px 0 rgba(255,255,255,0.45)',
           cursor: 'pointer',
           zIndex: 1000,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          transition: 'transform 0.3s ease'
+          justifyContent: 'center'
         }}
         className={isOpen ? "bounce-out" : "bounce-in"}
       >
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-      </button>
+      </motion.button>
 
       {/* Chat Window */}
+      <AnimatePresence>
       {isOpen && (
-        <div style={{
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.92, y: 20 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          style={{
           position: 'fixed',
           bottom: '100px',
           right: language === 'ar' ? 'auto' : '30px',
           left: language === 'ar' ? '30px' : 'auto',
           width: '320px',
           height: '450px',
-          background: 'var(--surface-container-lowest)',
-          border: '1px solid var(--outline-variant)',
-          borderRadius: '20px',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.15)',
+          background: 'var(--card-bg)',
+          backdropFilter: 'blur(24px) saturate(170%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(170%)',
+          border: '1px solid rgba(255, 255, 255, 0.45)',
+          borderRadius: '24px',
+          boxShadow: '0 24px 50px rgba(11, 25, 44, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.6)',
           zIndex: 1000,
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'hidden',
-          animation: 'fade-in 0.3s ease'
+          overflow: 'hidden'
         }}>
           {/* Header */}
           <div style={{
-            background: 'linear-gradient(135deg, #8b5cf6, #3b82f6)',
+            background: 'linear-gradient(135deg, #00A896, #1C527B)',
             padding: '15px 20px',
             color: 'white',
             display: 'flex',
@@ -113,11 +123,11 @@ export default function TraineeChatbot({ plansContext }: { plansContext: any[] }
             fontWeight: 'bold'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '1.2rem' }}>🤖</span>
+              <Bot size={20} strokeWidth={2} />
               {language === 'ar' ? 'نادي‌بوت (تريبي)' : 'NadiBot (Beta)'}
             </div>
-            <button onClick={toggleChat} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', padding: '5px' }}>
-              ✕
+            <button onClick={toggleChat} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', padding: '5px', display: 'flex', alignItems: 'center' }} aria-label="Close">
+              <X size={18} strokeWidth={2.2} />
             </button>
           </div>
 
@@ -144,13 +154,13 @@ export default function TraineeChatbot({ plansContext }: { plansContext: any[] }
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-light)', margin: '0 0 5px 0' }}>{language === 'ar' ? 'أسئلة شائعة:' : 'Frequent Questions:'}</p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       <button onClick={() => handleSend(language === 'ar' ? 'ما هي أرخص خطة تدريب؟' : 'What is the cheapest plan?')} style={{ background: 'var(--surface-container-high)', border: '1px solid var(--outline-variant)', borderRadius: '15px', padding: '6px 12px', fontSize: '0.8rem', color: 'var(--text-main)', cursor: 'pointer', transition: 'background 0.2s', textAlign: 'center' }}>
-                        {language === 'ar' ? 'أرخص خطة تدريب؟ 💰' : 'Cheapest Plan? 💰'}
+                        {language === 'ar' ? 'أرخص خطة تدريب؟' : 'Cheapest Plan?'}
                       </button>
                       <button onClick={() => handleSend(language === 'ar' ? 'ما هي الرياضات المتاحة لديكم؟' : 'What sports are available?')} style={{ background: 'var(--surface-container-high)', border: '1px solid var(--outline-variant)', borderRadius: '15px', padding: '6px 12px', fontSize: '0.8rem', color: 'var(--text-main)', cursor: 'pointer', transition: 'background 0.2s', textAlign: 'center' }}>
-                        {language === 'ar' ? 'الرياضات المتاحة؟ 🏅' : 'Available Sports? 🏅'}
+                        {language === 'ar' ? 'الرياضات المتاحة؟' : 'Available Sports?'}
                       </button>
                       <button onClick={() => handleSend(language === 'ar' ? 'هل يوجد خطط للمبتدئين؟' : 'Are there beginner plans?')} style={{ background: 'var(--surface-container-high)', border: '1px solid var(--outline-variant)', borderRadius: '15px', padding: '6px 12px', fontSize: '0.8rem', color: 'var(--text-main)', cursor: 'pointer', transition: 'background 0.2s', textAlign: 'center' }}>
-                        {language === 'ar' ? 'خطط للمبتدئين؟ 🔰' : 'Beginner Plans? 🔰'}
+                        {language === 'ar' ? 'خطط للمبتدئين؟' : 'Beginner Plans?'}
                       </button>
                     </div>
                  </div>
@@ -189,8 +199,9 @@ export default function TraineeChatbot({ plansContext }: { plansContext: any[] }
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
              </button>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

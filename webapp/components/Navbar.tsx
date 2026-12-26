@@ -2,9 +2,13 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { dict } from '@/lib/dictionaries';
+import { motion } from 'framer-motion';
+import { Sun, Moon } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -14,30 +18,76 @@ export default function Navbar() {
   const t = dict[language];
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then(res => res.json())
-      .then(data => {
-        if (data.user) {
-          setIsLoggedIn(true);
+    let active = true;
+    const syncAuth = async (fbUserPresent?: boolean) => {
+      if (fbUserPresent === false) {
+        if (active) setIsLoggedIn(false);
+        return;
+      }
+      if (fbUserPresent === true) {
+        if (active) setIsLoggedIn(true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        const data = res.ok ? await res.json() : null;
+        if (active) {
+          setIsLoggedIn(Boolean(data?.user) || Boolean(auth.currentUser));
         }
-      })
-      .catch(() => {});
-  }, []);
+      } catch {
+        if (active) setIsLoggedIn(Boolean(auth.currentUser));
+      }
+    };
+
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (!active) return;
+      if (user) {
+        setIsLoggedIn(true);
+      } else {
+        // Double-check server cookie session before declaring logged out
+        syncAuth();
+      }
+    });
+
+    syncAuth();
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [pathname]);
 
   if (pathname?.startsWith('/dashboard')) return null;
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    setIsLoggedIn(false);
+    try {
+      await signOut(auth);
+    } catch {}
+    await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' });
     window.location.href = '/login';
   };
 
   return (
-    <nav className="navbar">
+    <motion.nav
+      className="navbar"
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="container nav-content">
         <Link href="/" className="logo">
-          <img src="/logo.png" alt="NadiTech Logo" className="animated-logo" style={{ height: '65px', objectFit: 'contain' }} />
+          <img src="/logo.png" alt="NadiTech Logo" className="animated-logo nav-logo-img" />
         </Link>
         <div className="nav-links">
+          <button
+            onClick={toggleTheme}
+            className="btn-secondary nav-icon-toggle"
+            title={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+            aria-label={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
+          >
+            {theme === 'dark' ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
+          </button>
           {isLoggedIn ? (
             <>
               <Link href="/dashboard" className="btn-secondary">لوحة التحكم</Link>
@@ -45,26 +95,18 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <button
-                onClick={toggleTheme}
-                className="btn-secondary"
-                style={{ padding: '8px 12px', fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}
-                title={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
-              >
-                {theme === 'dark' ? '☀️' : '🌙'}
-              </button>
               <Link href="/login" className="btn-secondary">{t.navLogin}</Link>
               <Link href="/register" className="btn-primary">{t.navRegister}</Link>
             </>
           )}
           <button
             onClick={toggleLanguage}
-            className="btn-secondary"
-            style={{ padding: '8px 16px', marginLeft: language === 'ar' ? 0 : '10px', marginRight: language === 'ar' ? '10px' : 0, borderRadius: '8px' }}>
+            className="btn-secondary nav-lang-btn"
+          >
             {language === 'ar' ? 'English' : 'عربي'}
           </button>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }

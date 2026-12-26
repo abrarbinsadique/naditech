@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { collection, doc, getDoc, onSnapshot, addDoc, query, orderBy, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
@@ -7,25 +8,43 @@ import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { dict } from '@/lib/dictionaries';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Home, ClipboardList, Star, Users, Sun, Moon, Sparkles, Award, User, FileText, CheckCircle2 } from 'lucide-react';
 
 // Custom Modal Component
 function Modal({ isOpen, title, onClose, onSubmit, children, loading, cancelBtn, saveBtn, savingBtn }: any) {
-  if (!isOpen) return null;
   return (
-    <div className="modal-overlay" style={{ zIndex: 9999 }}>
-      <div className="modal-content">
-        <h2>{title}</h2>
-        <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
-          <div className="modal-body">{children}</div>
-          <div className="modal-footer">
-            <button type="button" className="btn-secondary" onClick={onClose} disabled={loading}>{cancelBtn}</button>
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? savingBtn : saveBtn}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="modal-overlay"
+          style={{ zIndex: 9999 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <motion.div
+            className="modal-content"
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 16 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <h2>{title}</h2>
+            <form onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
+              <div className="modal-body">{children}</div>
+              <div className="modal-footer">
+                <button type="button" className="btn-secondary" onClick={onClose} disabled={loading}>{cancelBtn}</button>
+                <button type="submit" className="btn-primary" disabled={loading}>
+                  {loading ? savingBtn : saveBtn}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -191,10 +210,10 @@ export default function DashboardPage() {
   if (!user) return <div style={{ padding: '50px', textAlign: 'center' }}>{t.dashLoading || 'جاري تحميل اللوحة...'}</div>;
 
   // Recent Activity Compiler
-  const allActivities = [...plans.map(p => ({ ...p, type: 'plan', label: t.newActivityPlan, icon: '📝' })), 
-                         ...evals.map(e => ({ ...e, type: 'eval', label: t.newActivityEval, icon: '⭐' })),
-                         ...coaches.map(c => ({ ...c, type: 'coach', label: t.newActivityCoach, icon: '👨‍🏫' })),
-                         ...subscriptions.map(s => ({ ...s, type: 'sub', label: 'اشتراك جديد', icon: '✅', name: `اشترك ${s.trainee?.name || ''} في ${s.planName || ''}` }))]
+  const allActivities = [...plans.map(p => ({ ...p, type: 'plan', label: t.newActivityPlan })), 
+                         ...evals.map(e => ({ ...e, type: 'eval', label: t.newActivityEval })),
+                         ...coaches.map(c => ({ ...c, type: 'coach', label: t.newActivityCoach })),
+                         ...subscriptions.map(s => ({ ...s, type: 'sub', label: 'اشتراك جديد', name: `اشترك ${s.trainee?.name || ''} في ${s.planName || ''}` }))]
                          .sort((a, b) => {
                             const dateA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt).getTime();
                             const dateB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt).getTime();
@@ -247,28 +266,30 @@ export default function DashboardPage() {
       {/* SIDEBAR */}
       <aside className={`v0-sidebar ${isSidebarOpen ? 'open' : 'collapsed'}`}>
         <div className="v0-sidebar-header">
-          {isSidebarOpen ? (
-            <img src="/logo.png" alt="Logo" style={{height: '50px', objectFit: 'contain'}} />
-          ) : (
-            <img src="/logo.png" alt="Logo" style={{height: '32px', objectFit: 'contain', margin: '0 auto'}} />
-          )}
+          <Link href="/" title={language === 'ar' ? 'العودة للرئيسية' : 'Back to Home'} style={{ display: 'flex', alignItems: 'center', margin: isSidebarOpen ? '0' : '0 auto' }}>
+            {isSidebarOpen ? (
+              <img src="/logo.png" alt="Logo" style={{height: '50px', objectFit: 'contain'}} />
+            ) : (
+              <img src="/logo.png" alt="Logo" style={{height: '32px', objectFit: 'contain'}} />
+            )}
+          </Link>
         </div>
         
         <nav className="v0-sidebar-nav">
           <button className={`v0-nav-link ${activeTab === 'home' ? 'active' : ''}`} onClick={() => setActiveTab('home')} title={t.homeNav}>
-            <span className="nav-icon">🏠</span>
+            <span className="nav-icon" style={{ display: 'flex', alignItems: 'center' }}><Home size={20} strokeWidth={2} /></span>
             {isSidebarOpen && <span className="nav-label">{t.homeNav}</span>}
           </button>
           <button className={`v0-nav-link ${activeTab === 'plans' ? 'active' : ''}`} onClick={() => setActiveTab('plans')} title={t.plansNav}>
-            <span className="nav-icon">📋</span>
+            <span className="nav-icon" style={{ display: 'flex', alignItems: 'center' }}><ClipboardList size={20} strokeWidth={2} /></span>
             {isSidebarOpen && <span className="nav-label">{t.plansNav}</span>}
           </button>
           <button className={`v0-nav-link ${activeTab === 'evals' ? 'active' : ''}`} onClick={() => setActiveTab('evals')} title={t.evalsNav}>
-            <span className="nav-icon">⭐</span>
+            <span className="nav-icon" style={{ display: 'flex', alignItems: 'center' }}><Star size={20} strokeWidth={2} /></span>
             {isSidebarOpen && <span className="nav-label">{t.evalsNav}</span>}
           </button>
           <button className={`v0-nav-link ${activeTab === 'coaches' ? 'active' : ''}`} onClick={() => setActiveTab('coaches')} title={t.coachesNav}>
-            <span className="nav-icon">👨‍🏫</span>
+            <span className="nav-icon" style={{ display: 'flex', alignItems: 'center' }}><Users size={20} strokeWidth={2} /></span>
             {isSidebarOpen && <span className="nav-label">{t.coachesNav}</span>}
           </button>
         </nav>
@@ -321,7 +342,7 @@ export default function DashboardPage() {
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}
               title={theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'}
             >
-              {theme === 'dark' ? '☀️' : '🌙'}
+              {theme === 'dark' ? <Sun size={18} strokeWidth={2} /> : <Moon size={18} strokeWidth={2} />}
             </button>
             <div style={{ position: 'relative' }}>
               <button onClick={() => setIsNotificationsOpen(!isNotificationsOpen)} className="v0-icon-btn" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }} title={t.notificationsTitle || 'الإشعارات'}>
@@ -414,7 +435,9 @@ export default function DashboardPage() {
                      <div className="v0-timeline">
                        {allActivities.map((act, i) => (
                          <div key={i} className="v0-timeline-item">
-                           <div className="v0-timeline-icon">{act.icon}</div>
+                           <div className="v0-timeline-icon">
+                             {act.type === 'plan' ? <FileText size={18} strokeWidth={2} /> : act.type === 'eval' ? <Star size={18} strokeWidth={2} /> : act.type === 'coach' ? <Users size={18} strokeWidth={2} /> : <CheckCircle2 size={18} strokeWidth={2} />}
+                           </div>
                            <div className="v0-timeline-content">
                              <h4>{act.label}</h4>
                              <p>{act.name || act.traineeName}</p>
@@ -428,7 +451,7 @@ export default function DashboardPage() {
                 <div className="v0-card v0-chart-placeholder" style={{ background: 'linear-gradient(145deg, var(--surface-container-highest), var(--surface-container-low))', border: '1px solid var(--outline-variant)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
                     <h3 className="v0-card-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '1.2rem' }}>✨</span> 
+                      <Sparkles size={18} strokeWidth={2} style={{ color: '#00A896' }} /> 
                       {language === 'ar' ? 'التحليلات الذكية' : 'AI Smart Insights'}
                     </h3>
                     <button 
@@ -436,7 +459,7 @@ export default function DashboardPage() {
                        disabled={isInsightLoading}
                        style={{ background: 'var(--primary-blue)', color: 'white', border: 'none', padding: '6px 15px', borderRadius: '20px', fontSize: '0.8rem', cursor: isInsightLoading ? 'not-allowed' : 'pointer', opacity: isInsightLoading ? 0.7 : 1, transition: '0.2s', fontWeight: 'bold' }}
                     >
-                      {isInsightLoading ? (language === 'ar' ? 'يتم التحليل... ⏳' : 'Analyzing... ⏳') : (language === 'ar' ? 'توليد تحليل ذكي' : 'Ask AI Analyst')}
+                      {isInsightLoading ? (language === 'ar' ? 'يتم التحليل...' : 'Analyzing...') : (language === 'ar' ? 'توليد تحليل ذكي' : 'Ask AI Analyst')}
                     </button>
                   </div>
                   
@@ -482,7 +505,7 @@ export default function DashboardPage() {
               <div className="grid-cards">
                 {sports.length === 0 ? <div className="empty-state">{t.noSportsMsg}</div> : sports.map(sport => (
                     <div key={sport.id} className="saas-card">
-                      <h3 className="card-title text-primary">🏅 {sport.name}</h3>
+                      <h3 className="card-title text-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Award size={20} strokeWidth={2} /> {sport.name}</h3>
                       <hr style={{ margin: '15px 0', border: 'none', borderTop: '1px solid var(--surface-container-high)' }} />
                       <h4 style={{ fontSize: '0.9rem', color: 'var(--text-light)', marginBottom: '10px' }}>{t.plansTitle}</h4>
                       <ul className="plan-list">
@@ -507,22 +530,22 @@ export default function DashboardPage() {
               <div className="grid-cards">
                 {evals.length === 0 ? <div className="empty-state">{t.noEvalsMsg}</div> : evals.map((ev, i) => (
                     <div key={ev.id || i} className="saas-card eval-card animate-slide-up" style={{ animationDelay: `${i * 80}ms` }}>
-                      <h3 className="card-title">👤 {ev.traineeName}</h3>
+                      <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><User size={20} strokeWidth={2} /> {ev.traineeName}</h3>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', margin: '12px 0 8px 0', fontSize: '0.9rem', color: 'var(--text-light)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span>{t.evalFitnessLabel}:</span>
-                          <span style={{ color: '#f59e0b', fontSize: '1.1rem' }}>
-                            {'★'.repeat(ev.fitnessLevel || 5)}{'☆'.repeat(5 - (ev.fitnessLevel || 5))}
+                          <span style={{ color: '#f59e0b', display: 'inline-flex', gap: '2px' }}>
+                            {[1,2,3,4,5].map(s => <Star key={s} size={15} fill={s <= (ev.fitnessLevel || 5) ? '#f59e0b' : 'none'} stroke="#f59e0b" />)}
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span>{t.evalDisciplineLabel}:</span>
-                          <span style={{ color: '#f59e0b', fontSize: '1.1rem' }}>
-                            {'★'.repeat(ev.discipline || 5)}{'☆'.repeat(5 - (ev.discipline || 5))}
+                          <span style={{ color: '#f59e0b', display: 'inline-flex', gap: '2px' }}>
+                            {[1,2,3,4,5].map(s => <Star key={s} size={15} fill={s <= (ev.discipline || 5) ? '#f59e0b' : 'none'} stroke="#f59e0b" />)}
                           </span>
                         </div>
                       </div>
-                      <div className="eval-notes">📝 "{ev.notes}"</div>
+                      <div className="eval-notes" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}><FileText size={16} strokeWidth={2} style={{ marginTop: '4px', flexShrink: 0 }} /> <span>"{ev.notes}"</span></div>
                       <div className="eval-date">{getLocalDate(ev.createdAt)}</div>
                     </div>
                   ))}
@@ -569,7 +592,7 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
              <label style={{ margin: 0 }}>{(t as any).planDescriptionLabel || 'وصف الخطة'}</label>
              <button type="button" onClick={handleEnhanceWithAI} disabled={isEnhancing} style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'none', border: 'none', color: '#8b5cf6', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 'bold' }}>
-               {isEnhancing ? (language === 'ar' ? 'يتم التوليد ⏳' : 'Generating ⏳') : (language === 'ar' ? 'تحسين بالذكاء الاصطناعي ✨' : 'Enhance with AI ✨')}
+               {isEnhancing ? (language === 'ar' ? 'يتم التوليد...' : 'Generating...') : <><Sparkles size={14} strokeWidth={2} /> {language === 'ar' ? 'تحسين بالذكاء الاصطناعي' : 'Enhance with AI'}</>}
              </button>
           </div>
           <textarea rows={3} placeholder={language === 'ar' ? 'وصف تسويقي وتفصيلي للمتدربين...' : 'Marketing description...'} className="form-control" value={planForm.description} onChange={e => setPlanForm({...planForm, description: e.target.value})} style={{ resize: 'vertical' }} />
