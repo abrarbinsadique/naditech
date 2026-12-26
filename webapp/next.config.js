@@ -2,6 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ['firebase-admin'],
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/jose/dist/**/*"],
+  },
   async rewrites() {
     return [
       {
